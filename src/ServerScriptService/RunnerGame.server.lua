@@ -27,12 +27,12 @@ local MAX_HP = 100
 local DRAIN = 2              -- health lost per second, just from running
 local OBSTACLE_DAMAGE = 30   -- health lost when you hit a red block
 local HIT_COOLDOWN = 1       -- seconds of immunity after a hit
-local GREEN_CHANCE_START = 0.4  -- chance a flat segment gets a green pad at the start...
-local GREEN_CHANCE_END = 0.08    -- ...fading down to this late in the run
+local GREEN_CHANCE_START = 0.25 -- EXTRA random pads at the start (on top of the guaranteed ones)...
+local GREEN_CHANCE_END = 0.0     -- ...fading to none late in the run
 local GREEN_FADE_DIST = 3000     -- studs it takes to fade from start to end
-local GREEN_FORCE_HP = MAX_HP * 0.25 -- a pad is forced after this much expected drain (30% = guaranteed worst case)
+local GREEN_FORCE_HP = GREEN_HEAL * 0.75 -- a pad is guaranteed after this much drain (15 drain vs 20 heal, so grabbing every pad nets +HP)
 local COIN_PICKUP_RADIUS = 5     -- must match the client
-local GREEN_REGEN = 40       -- health gained per second while on a pad
+local GREEN_HEAL = 20        -- total health one green pad gives, whatever your speed
 local GREEN_LEN = 10         -- length of a green pad
 local GREEN_WIDTH = 9        -- width of a green pad (track is 24 wide)
 local COIN_CHANCE = 0.5  -- chance a flat segment gets a row of coins
@@ -322,7 +322,7 @@ RunService.Heartbeat:Connect(function(dt)
 			for _, seg in segments do
 				local g = seg.green
 				if g and pos.Z >= g.minZ and pos.Z <= g.maxZ and pos.X >= g.minX and pos.X <= g.maxX then
-					hp += GREEN_REGEN * dt
+					hp += GREEN_HEAL * (speed / GREEN_LEN) * dt -- crossing the pad = GREEN_HEAL total
 					break
 				end
 			end
